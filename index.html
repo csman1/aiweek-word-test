@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>진짜 나를 찾는 단어 테스트</title>
+<style>
+  :root{
+    --bg1:#6d5dfc; --bg2:#46c2cb; --ink:#1c2138; --soft:#6b7088;
+    --card:#ffffff; --line:#ececf5; --accent:#6d5dfc; --accent2:#ff6b9d;
+    --good:#28b487; --warn:#ff7a59;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100vh; display:flex; justify-content:center;
+  }
+  #app{width:100%; max-width:480px; padding:18px 16px 48px; min-height:100vh;}
+  .screen{display:none; animation:fade .35s ease;}
+  .screen.on{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+  .card{background:var(--card); border-radius:22px; padding:26px 22px; box-shadow:0 18px 40px rgba(28,33,56,.18);}
+
+  .brand{color:#fff; text-align:center; margin:18px 0 14px;}
+  .brand .kicker{font-size:13px; letter-spacing:3px; opacity:.85; font-weight:700;}
+  .intro-emoji{font-size:64px; text-align:center; margin:6px 0;}
+  h1{font-size:25px; line-height:1.35; text-align:center; margin:6px 0 10px;}
+  .lead{color:var(--soft); text-align:center; font-size:15px; line-height:1.6; margin-bottom:22px;}
+  .meta-row{display:flex; gap:10px; margin-bottom:22px;}
+  .meta{flex:1; background:#f5f5fc; border-radius:14px; padding:12px 8px; text-align:center;}
+  .meta b{display:block; font-size:18px; color:var(--accent);}
+  .meta span{font-size:12px; color:var(--soft);}
+
+  .btn{display:block; width:100%; border:none; cursor:pointer; font-weight:800;
+    font-size:17px; padding:17px; border-radius:16px; color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 10px 22px rgba(109,93,252,.35);
+    transition:transform .12s;}
+  .btn:active{transform:scale(.97);}
+  .btn.ghost{background:#f0f0f8; color:var(--ink); box-shadow:none;}
+  .btn.mini{font-size:14px; padding:13px;}
+  .btn:disabled{opacity:.4; cursor:default; box-shadow:none;}
+  .btn-row{display:flex; gap:10px; margin-top:12px;}
+  .btn-row .btn{margin:0;}
+
+  .progress{height:8px; background:rgba(255,255,255,.35); border-radius:99px; margin:6px 0 18px; overflow:hidden;}
+  .progress > i{display:block; height:100%; width:0; background:#fff; border-radius:99px; transition:width .4s;}
+  .q-step{color:#fff; font-size:13px; font-weight:700; opacity:.9; text-align:center; margin-bottom:4px;}
+  .q-title{color:#fff; font-size:21px; font-weight:800; text-align:center; margin:2px 0 4px;}
+  .q-hint{color:#fff; opacity:.8; font-size:13px; text-align:center; margin-bottom:16px;}
+  .words{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
+  .word{background:#fff; border:2px solid transparent; border-radius:14px; padding:14px 16px;
+    font-size:16px; font-weight:700; color:var(--ink); cursor:pointer; transition:transform .1s, border-color .15s;}
+  .word:active{transform:scale(.94);}
+  .word.sel{border-color:var(--accent); background:#f3f1ff; color:var(--accent); transform:scale(1.02);}
+  .count{color:#fff; text-align:center; font-size:13px; margin:16px 0 10px; font-weight:700; opacity:.95;}
+
+  .res-emoji{font-size:80px; text-align:center; line-height:1;}
+  .res-type{font-size:28px; font-weight:900; text-align:center; margin:8px 0 2px;}
+  .res-phrase{text-align:center; color:var(--soft); font-size:15px; font-style:italic; margin-bottom:6px;}
+  .shared-banner{background:#fff4f8; color:var(--accent2); font-weight:700; font-size:13px;
+    text-align:center; padding:10px; border-radius:12px; margin-bottom:14px;}
+  .sec{margin-top:14px;}
+  .sec h3{font-size:15px; margin:0 0 6px; display:flex; align-items:center; gap:7px;}
+  .sec h3 .ic{font-size:18px;}
+  .sec p{margin:0; color:#3c4259; font-size:14.5px; line-height:1.6;}
+  .divider{height:1px; background:var(--line); margin:18px 0;}
+
+  .axes{margin-top:6px;}
+  .axis{margin:13px 0;}
+  .axis .lab{display:flex; justify-content:space-between; font-size:12px; color:var(--soft); font-weight:700; margin-bottom:5px;}
+  .axis .lab .on{color:var(--accent);}
+  .track{position:relative; height:10px; background:#eef0f7; border-radius:99px;}
+  .track > i{position:absolute; top:50%; width:18px; height:18px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); transform:translate(-50%,-50%);
+    box-shadow:0 3px 8px rgba(109,93,252,.4); transition:left .6s;}
+
+  .comp{display:flex; flex-direction:column; gap:10px; margin-top:8px;}
+  .comp .row{display:flex; align-items:center; gap:12px; background:#f7f7fc; border-radius:14px; padding:12px 14px;}
+  .comp .row .emj{font-size:30px;}
+  .comp .row .txt b{display:block; font-size:14px;}
+  .comp .row .txt span{font-size:12px; color:var(--soft);}
+  .comp .row.best{background:#eafaf4;}
+  .comp .row.clash{background:#fff0ec;}
+  .tag{font-size:11px; font-weight:800; padding:3px 8px; border-radius:99px; margin-left:auto; white-space:nowrap;}
+  .tag.b{background:var(--good); color:#fff;}
+  .tag.g{background:var(--accent); color:#fff;}
+  .tag.c{background:var(--warn); color:#fff;}
+
+  .footnote{color:var(--soft); font-size:11px; text-align:center; margin-top:18px; line-height:1.5;}
+  .toast{position:fixed; left:50%; bottom:30px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:12px 20px; border-radius:99px; font-size:14px; font-weight:700;
+    opacity:0; pointer-events:none; transition:.3s; z-index:50;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="screen-intro" class="screen on">
+    <div class="brand"><div class="kicker">AI WEEK · 단어 심리테스트</div></div>
+    <div class="card">
+      <div class="intro-emoji">🪞</div>
+      <h1>고른 단어가<br>진짜 당신을 말해줘요</h1>
+      <p class="lead">질문에 답하지 마세요.<br>그냥 <b>끌리는 단어</b>를 고르기만 하면 돼요.<br>무엇을, 얼마나 빨리 고르는지로<br>당신의 성향을 읽어드립니다.</p>
+      <div class="meta-row">
+        <div class="meta"><b>5</b><span>라운드</span></div>
+        <div class="meta"><b>약 1분</b><span>소요</span></div>
+        <div class="meta"><b>10</b><span>유형</span></div>
+      </div>
+      <button class="btn" onclick="startTest()">시작하기</button>
+    </div>
+    <p class="footnote">결과는 재미로 봐주세요 :) · 데이터는 어디에도 저장되지 않아요</p>
+  </section>
+
+  <section id="screen-test" class="screen">
+    <div class="progress"><i id="bar"></i></div>
+    <div class="q-step" id="qStep"></div>
+    <div class="q-title" id="qTitle"></div>
+    <div class="q-hint" id="qHint"></div>
+    <div class="words" id="words"></div>
+    <div class="count" id="count"></div>
+    <button class="btn" id="nextBtn" onclick="nextRound()" disabled>다음</button>
+  </section>
+
+  <section id="screen-result" class="screen">
+    <div id="sharedBanner"></div>
+    <div class="card">
+      <div class="res-emoji" id="rEmoji"></div>
+      <div class="res-type" id="rType"></div>
+      <div class="res-phrase" id="rPhrase"></div>
+
+      <div id="rSections"></div>
+
+      <div class="divider"></div>
+      <div class="sec"><h3><span class="ic">📊</span>나의 성향 좌표</h3></div>
+      <div class="axes" id="rAxes"></div>
+
+      <div class="divider"></div>
+      <div class="sec"><h3><span class="ic">💞</span>나와의 궁합</h3></div>
+      <div class="comp" id="rComp"></div>
+
+      <div class="divider"></div>
+      <div class="btn-row">
+        <button class="btn mini" onclick="copyLink()">🔗 링크 공유</button>
+        <button class="btn mini ghost" onclick="saveImage()">🖼️ 결과 저장</button>
+      </div>
+      <button class="btn mini ghost" style="margin-top:10px;" onclick="restart()">🔄 다시 하기</button>
+    </div>
+    <p class="footnote">친구에게 링크를 보내고 궁합을 맞춰보세요!</p>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="shareCanvas" width="800" height="1100" style="display:none;"></canvas>
+
+<script>
+/* ====================== 데이터 ====================== */
+// 각 단어: 축 기여도 [ie(내향-/외향+), sc(안정-/도전+), fl(감성-/논리+)]
+const ROUNDS = [
+  { title:"요즘 가장 끌리는 단어는?", hint:"마음이 가는 단어를 최대 3개 골라보세요",
+    words:[
+      {w:"자유",v:[1,2,0]},{w:"안정",v:[0,-2,0]},{w:"성장",v:[0,2,1]},{w:"연결",v:[2,0,-1]},
+      {w:"몰입",v:[-1,0,1]},{w:"인정",v:[1,0,0]},{w:"균형",v:[0,-1,0]},{w:"도전",v:[0,2,0]},
+      {w:"평온",v:[-1,-2,-1]},{w:"재미",v:[1,1,-1]},{w:"깊이",v:[-1,0,1]},{w:"질서",v:[0,-1,1]}
+    ]},
+  { title:"쉬는 날, 가장 먼저 떠오르는 장면은?", hint:"최대 3개",
+    words:[
+      {w:"혼자 카페",v:[-2,0,0]},{w:"친구들과 파티",v:[2,1,0]},{w:"느린 산책",v:[-1,-1,0]},{w:"훌쩍 여행",v:[1,2,0]},
+      {w:"집콕",v:[-2,-1,0]},{w:"운동·땀",v:[0,1,0]},{w:"책·영화",v:[-1,0,1]},{w:"새 취미 도전",v:[0,2,0]},
+      {w:"가족 식사",v:[1,-1,-1]},{w:"낮잠",v:[-1,-2,0]},{w:"공연·전시",v:[0,0,-1]},{w:"방 정리",v:[-1,-1,1]}
+    ]},
+  { title:"나를 가장 설레게 하는 건?", hint:"최대 3개",
+    words:[
+      {w:"새로운 사람",v:[2,1,0]},{w:"완벽한 계획",v:[0,-1,2]},{w:"예상 못한 모험",v:[1,2,0]},{w:"깊은 대화",v:[-1,0,-1]},
+      {w:"숫자·데이터",v:[-1,0,2]},{w:"무대·주목",v:[2,0,0]},{w:"조용한 성취",v:[-1,0,0]},{w:"누군가 챙기기",v:[1,0,-2]},
+      {w:"아이디어 폭발",v:[0,2,-1]},{w:"편안한 루틴",v:[-1,-2,0]},{w:"토론에서 이기기",v:[1,0,1]},{w:"자연 속 고요",v:[-2,-1,0]}
+    ]},
+  { title:"가장 힘 빠지는 순간은?", hint:"피하고 싶은 상황을 최대 3개",
+    words:[
+      {w:"갑작스런 변수",v:[0,-2,0]},{w:"반복되는 단순작업",v:[0,2,0]},{w:"시끄러운 군중",v:[-2,0,0]},{w:"혼자 남겨짐",v:[2,0,0]},
+      {w:"비논리적 결정",v:[0,0,2]},{w:"차가운 분위기",v:[0,0,-2]},{w:"빡빡한 규칙",v:[0,2,0]},{w:"끝없는 회의",v:[0,1,0]},
+      {w:"갈등·다툼",v:[-1,0,-1]},{w:"애매한 지시",v:[0,0,1]},{w:"무시당함",v:[1,0,0]},{w:"통제 불가",v:[0,-1,1]}
+    ]},
+  { title:"지금의 나를 한 단어로?", hint:"최대 3개",
+    words:[
+      {w:"따뜻한",v:[1,0,-2]},{w:"단단한",v:[0,-1,1]},{w:"호기심",v:[0,2,0]},{w:"차분한",v:[-1,-1,0]},
+      {w:"열정적",v:[1,1,0]},{w:"섬세한",v:[-1,0,-1]},{w:"자유로운",v:[1,1,0]},{w:"분석적",v:[-1,0,2]},
+      {w:"다정한",v:[1,0,-2]},{w:"도전적",v:[0,2,0]},{w:"신중한",v:[0,-1,1]},{w:"엉뚱한",v:[0,1,-1]}
+    ]}
+];
+
+// 유형: profile [ie, sc, fl, di]  (-1 ~ 1)
+const TYPES = [
+  { id:"lake", name:"고요한 호수", emoji:"🌊", phrase:"잔잔하지만, 가장 깊은 곳에 진심이 있는 사람",
+    p:[-0.6,-0.7,-0.6,-0.5],
+    alone:"혼자만의 시간이 곧 충전. 조용한 공간에서 생각을 정리할 때 가장 나다움을 느껴요.",
+    others:"먼저 나서기보다 곁에서 분위기를 부드럽게 감싸요. 소수의 깊은 관계를 소중히 합니다.",
+    work:"서두르지 않고 꾸준히. 안정적인 환경에서 묵묵히 결과를 쌓는 신뢰형이에요.",
+    pursue:"평온함과 마음의 안정. 흔들리지 않는 일상이 당신의 행복이에요.",
+    stress:"예측 못한 변수와 급한 재촉에 쉽게 지쳐요. 혼자만의 시간으로 회복합니다.",
+    advice:"가끔은 잔잔한 수면 위로 진심을 먼저 꺼내 보여줘도 좋아요.",
+    comp:{best:"lighthouse",good:"owl",clash:"thunder"} },
+
+  { id:"owl", name:"숲속 부엉이", emoji:"🦉", phrase:"조용히 관찰하고, 누구보다 깊이 이해하는 사람",
+    p:[-0.6,-0.4,0.6,-0.5],
+    alone:"책과 생각 속에서 가장 편안해요. 혼자 파고드는 시간에 통찰이 자랍니다.",
+    others:"말수는 적지만 핵심을 짚어요. 신뢰가 쌓이면 깊은 이야기를 나눕니다.",
+    work:"논리와 분석으로 본질을 꿰뚫어요. 차분하게 정답을 찾아내는 전략가예요.",
+    pursue:"이해와 깊이. 표면이 아니라 '왜'를 알고 싶어 해요.",
+    stress:"즉흥적이고 비논리적인 상황, 시끄러운 환경에서 에너지가 빠져요.",
+    advice:"알고 있는 통찰을 조금 더 자주 꺼내면 세상이 당신을 더 알아볼 거예요.",
+    comp:{best:"explorer",good:"clock",clash:"festival"} },
+
+  { id:"explorer", name:"밤하늘 탐험가", emoji:"🔭", phrase:"혼자서도 우주를 그리는, 큰 그림의 몽상가",
+    p:[-0.4,0.7,0.5,0.1],
+    alone:"혼자 생각의 우주를 유영할 때 가장 빛나요. 큰 그림과 미래를 그립니다.",
+    others:"깊고 지적인 대화를 즐기지만 얕은 어울림은 금방 지쳐요.",
+    work:"새로운 가능성을 논리로 설계해요. 남이 안 가본 길을 탐구하는 개척자예요.",
+    pursue:"발견과 성장. 어제보다 넓어진 시야가 당신의 보상이에요.",
+    stress:"반복되는 틀, 감정적인 소모전이 답답하게 느껴져요.",
+    advice:"큰 그림만큼 작은 한 걸음도 챙기면 꿈이 현실이 돼요.",
+    comp:{best:"artist",good:"owl",clash:"campfire"} },
+
+  { id:"artist", name:"골방 아티스트", emoji:"🎨", phrase:"내면의 세계가 가장 화려한, 몰입의 창작자",
+    p:[-0.5,0.5,-0.6,0.4],
+    alone:"혼자만의 세계에서 영감이 폭발해요. 몰입할 땐 시간 가는 줄 모릅니다.",
+    others:"마음 맞는 사람과는 깊게, 그 외엔 적당한 거리를 둬요.",
+    work:"정해진 틀보다 나만의 방식. 독창적인 결과로 승부해요.",
+    pursue:"표현과 의미. 남과 다른 나만의 색을 추구해요.",
+    stress:"획일적 규칙과 간섭, 감정을 무시당할 때 크게 지쳐요.",
+    advice:"당신의 세계를 가끔 바깥에 꺼내 보이면 더 큰 무대를 만날 거예요.",
+    comp:{best:"explorer",good:"traveler",clash:"lighthouse"} },
+
+  { id:"campfire", name:"따뜻한 모닥불", emoji:"🔥", phrase:"곁에 있으면 마음이 녹는, 모두의 분위기메이커",
+    p:[0.6,-0.4,-0.6,-0.1],
+    alone:"혼자 있어도 누군가를 떠올리며 챙겨요. 짧은 휴식 뒤 다시 사람 곁으로.",
+    others:"분위기를 데우는 중심. 사람들의 감정을 먼저 살펴요.",
+    work:"팀의 윤활유. 협력과 공감으로 함께 가는 길을 만들어요.",
+    pursue:"따뜻한 연결과 조화. 함께 웃는 순간이 가장 큰 행복이에요.",
+    stress:"차갑고 날선 분위기, 갈등 상황에서 마음이 무거워져요.",
+    advice:"남을 챙기는 만큼 당신 자신도 꼭 챙겨주세요.",
+    comp:{best:"thunder",good:"festival",clash:"clock"} },
+
+  { id:"lighthouse", name:"든든한 등대", emoji:"🗼", phrase:"흔들려도 자리를 지키는, 모두의 기준점",
+    p:[0.5,-0.6,0.5,-0.4],
+    alone:"혼자 정비하며 다음을 준비해요. 질서 있는 루틴에서 안정을 얻습니다.",
+    others:"믿음직한 조율자. 사람들이 길을 잃을 때 방향을 비춰줘요.",
+    work:"책임감과 논리로 팀을 지탱해요. 약속을 지키는 신뢰의 상징이에요.",
+    pursue:"안정과 신뢰. 흔들리지 않는 토대를 만들어요.",
+    stress:"무질서, 무책임, 통제 불가능한 변수에 스트레스를 받아요.",
+    advice:"모두를 비추느라 당신의 빛도 가끔 쉬게 해주세요.",
+    comp:{best:"lake",good:"clock",clash:"traveler"} },
+
+  { id:"thunder", name:"번개 추진가", emoji:"⚡", phrase:"생각보다 몸이 먼저, 일단 저지르고 보는 리더",
+    p:[0.6,0.7,0.4,0.6],
+    alone:"가만있질 못해요. 혼자서도 다음 목표를 굴립니다.",
+    others:"사람들을 끌고 가는 추진력. 결단이 빠르고 분명해요.",
+    work:"속도와 실행력. 일단 시작하고 달리며 길을 내요.",
+    pursue:"성취와 승리. 멈춰 있는 것보다 나아가는 것을 원해요.",
+    stress:"느린 진행, 우유부단함, 끝없는 회의에 답답함을 느껴요.",
+    advice:"가끔 속도를 늦추면 놓쳤던 풍경이 보여요.",
+    comp:{best:"campfire",good:"festival",clash:"lake"} },
+
+  { id:"festival", name:"축제 기획자", emoji:"🎉", phrase:"어디서든 판을 키우는, 살아있는 에너자이저",
+    p:[0.7,0.6,-0.5,0.5],
+    alone:"혼자는 잠깐. 곧 사람들과 어울릴 다음 판을 구상해요.",
+    others:"분위기 메이커이자 핵심. 사람을 모으고 들썩이게 해요.",
+    work:"아이디어와 추진력으로 새 판을 짜요. 변화를 즐깁니다.",
+    pursue:"재미와 자극. 새롭고 신나는 경험을 좇아요.",
+    stress:"지루한 반복, 조용하고 정적인 환경이 가장 견디기 힘들어요.",
+    advice:"화려함 뒤의 고요도 가끔은 당신을 채워줄 거예요.",
+    comp:{best:"traveler",good:"campfire",clash:"owl"} },
+
+  { id:"traveler", name:"자유로운 여행자", emoji:"🧭", phrase:"어디로 튈지 모르는, 바람 같은 자유인",
+    p:[0.2,0.4,-0.2,0.8],
+    alone:"혼자라도 좋아요. 그저 발길 닿는 대로 흐릅니다.",
+    others:"가볍고 유쾌하게 어울리지만 얽매이는 건 싫어해요.",
+    work:"즉흥과 융통성. 정해진 틀보다 그때그때의 감각으로 움직여요.",
+    pursue:"자유와 새로움. 똑같은 어제를 가장 싫어해요.",
+    stress:"빡빡한 규칙과 반복, 통제받는 느낌에 숨이 막혀요.",
+    advice:"약간의 닻은 자유를 더 멀리 데려다줘요.",
+    comp:{best:"festival",good:"artist",clash:"clock"} },
+
+  { id:"clock", name:"정밀한 시계공", emoji:"⏱️", phrase:"한 치의 오차도 허락 않는, 완벽주의 설계자",
+    p:[-0.1,-0.2,0.8,-0.8],
+    alone:"혼자 차분히 계획하고 다듬는 시간이 가장 만족스러워요.",
+    others:"말보다 결과로 신뢰를 줘요. 약속과 정확함을 중시합니다.",
+    work:"논리·계획·디테일의 장인. 빈틈없이 설계하고 검증해요.",
+    pursue:"완성도와 질서. 정확하게 맞아떨어지는 순간의 쾌감을 즐겨요.",
+    stress:"모호함, 즉흥적 변경, 대충 넘어가는 태도에 스트레스를 받아요.",
+    advice:"완벽하지 않아도 괜찮다는 걸 가끔 허락해 주세요.",
+    comp:{best:"lighthouse",good:"owl",clash:"traveler"} }
+];
+const TYPE_BY_ID = Object.fromEntries(TYPES.map(t=>[t.id,t]));
+
+/* ====================== 헬퍼 ====================== */
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;}
+function clear(node){while(node.firstChild)node.removeChild(node.firstChild);}
+
+/* ====================== 상태 ====================== */
+let round=0, sum=[0,0,0], times=[], roundStart=0, picks=[];
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); window.scrollTo(0,0);}
+
+function startTest(){
+  round=0; sum=[0,0,0]; times=[]; picks=[];
+  show('screen-test'); renderRound();
+}
+
+function renderRound(){
+  const r=ROUNDS[round]; picks=[];
+  $('bar').style.width=((round)/ROUNDS.length*100)+'%';
+  $('qStep').textContent=`ROUND ${round+1} / ${ROUNDS.length}`;
+  $('qTitle').textContent=r.title;
+  $('qHint').textContent=r.hint;
+  const box=$('words'); clear(box);
+  r.words.forEach((wd,i)=>{
+    const e=el('div','word',wd.w); e.dataset.i=i;
+    e.onclick=()=>toggleWord(e,i);
+    box.appendChild(e);
+  });
+  updateCount();
+  $('nextBtn').disabled=true;
+  $('nextBtn').textContent = round===ROUNDS.length-1 ? '결과 보기' : '다음';
+  roundStart=performance.now();
+}
+
+function toggleWord(e,i){
+  const idx=picks.indexOf(i);
+  if(idx>=0){picks.splice(idx,1); e.classList.remove('sel');}
+  else{
+    if(picks.length>=3){flash('최대 3개까지 고를 수 있어요'); return;}
+    picks.push(i); e.classList.add('sel');
+  }
+  updateCount();
+}
+function updateCount(){
+  $('count').textContent= picks.length? `${picks.length}개 선택 (최대 3)` : '하나 이상 골라주세요';
+  $('nextBtn').disabled = picks.length===0;
+}
+
+function nextRound(){
+  times.push((performance.now()-roundStart)/1000);
+  const r=ROUNDS[round];
+  picks.forEach(i=>{ const v=r.words[i].v; sum[0]+=v[0]; sum[1]+=v[1]; sum[2]+=v[2]; });
+  round++;
+  if(round<ROUNDS.length){ renderRound(); }
+  else{ $('bar').style.width='100%'; finish(); }
+}
+
+function clamp(x){return Math.max(-1,Math.min(1,x));}
+
+function computeScores(){
+  const ie=clamp(sum[0]/9), sc=clamp(sum[1]/9), fl=clamp(sum[2]/9);
+  const avg=times.reduce((a,b)=>a+b,0)/times.length;
+  let di;
+  if(avg<3) di=0.7; else if(avg<5) di=0.3; else if(avg<7.5) di=-0.1; else di=-0.6;
+  return [ie,sc,fl,di];
+}
+
+function pickType(s){
+  let best=TYPES[0], bd=Infinity;
+  for(const t of TYPES){
+    let d=0; for(let k=0;k<4;k++){const x=s[k]-t.p[k]; d+=x*x;}
+    if(d<bd){bd=d; best=t;}
+  }
+  return best;
+}
+
+function personalNote(s){
+  const out=[];
+  const dims=[
+    {a:Math.abs(s[0]),pos:"에너지가 바깥으로 향해, 사람들 속에서 충전되는 편이에요.",neg:"에너지가 안으로 향해, 혼자만의 시간에 충전되는 편이에요.",v:s[0]},
+    {a:Math.abs(s[1]),pos:"익숙함보다 새로움에 끌리는 도전 성향이 두드러져요.",neg:"변화보다 안정과 익숙함을 선호하는 마음이 강해요.",v:s[1]},
+    {a:Math.abs(s[2]),pos:"감정보다 논리로 판단하는 경향이 뚜렷해요.",neg:"논리만큼 감정과 분위기를 소중히 여겨요.",v:s[2]}
+  ].sort((x,y)=>y.a-x.a);
+  out.push(dims[0].v>=0?dims[0].pos:dims[0].neg);
+  if(s[3]>0.3) out.push("그리고 선택이 빠른 편 — 고민보다 일단 움직이는 직관파예요.");
+  else if(s[3]<-0.3) out.push("그리고 선택에 신중한 편 — 충분히 곱씹고 움직이는 숙고파예요.");
+  else out.push("그리고 직관과 신중 사이를 상황에 따라 오가는 균형형이에요.");
+  return out.join(' ');
+}
+
+let lastType=null, lastScores=null;
+
+function finish(){
+  const s=computeScores(), t=pickType(s);
+  lastType=t; lastScores=s;
+  setHash(t.id,s);
+  renderResult(t,s,false);
+  setTimeout(()=>show('screen-result'),350);
+}
+
+function renderResult(t,s,shared){
+  const sb=$('sharedBanner'); clear(sb);
+  if(shared){ sb.appendChild(el('div','shared-banner','친구가 보낸 결과예요 👀 아래 버튼으로 나도 해보세요!')); }
+
+  $('rEmoji').textContent=t.emoji;
+  $('rType').textContent=t.name;
+  $('rPhrase').textContent='"'+t.phrase+'"';
+
+  const secs=[
+    {ic:"🧍",h:"혼자 있을 때의 나",p:t.alone},
+    {ic:"👥",h:"사람들과 있을 때의 나",p:t.others},
+    {ic:"💼",h:"일할 때의 나",p:t.work},
+    {ic:"🎯",h:"내가 추구하는 것",p:t.pursue},
+    {ic:"🌧️",h:"스트레스 받는 순간 & 회복",p:t.stress},
+    {ic:"✨",h:"당신만의 한 끗",p:personalNote(s)},
+    {ic:"💌",h:"다정한 조언",p:t.advice}
+  ];
+  const host=$('rSections'); clear(host);
+  secs.forEach((x,i)=>{
+    if(i>0) host.appendChild(el('div','divider'));
+    const sec=el('div','sec');
+    const h3=el('h3'); h3.appendChild(el('span','ic',x.ic)); h3.appendChild(document.createTextNode(x.h));
+    sec.appendChild(h3); sec.appendChild(el('p',null,x.p));
+    host.appendChild(sec);
+  });
+
+  const axDef=[["내향","외향",s[0]],["안정","도전",s[1]],["감성","논리",s[2]],["신중","즉흥",s[3]]];
+  const ax=$('rAxes'); clear(ax);
+  axDef.forEach(a=>{
+    const wrap=el('div','axis');
+    const lab=el('div','lab');
+    lab.appendChild(el('span',a[2]<0?'on':null,a[0]));
+    lab.appendChild(el('span',a[2]>0?'on':null,a[1]));
+    const track=el('div','track'); const dot=el('i'); dot.style.left=((a[2]+1)/2*100)+'%';
+    track.appendChild(dot);
+    wrap.appendChild(lab); wrap.appendChild(track); ax.appendChild(wrap);
+  });
+
+  const comp=$('rComp'); clear(comp);
+  const addRow=(id,tagCls,rowCls,label,tagLabel)=>{
+    const o=TYPE_BY_ID[id];
+    const row=el('div','row'+(rowCls?' '+rowCls:''));
+    row.appendChild(el('span','emj',o.emoji));
+    const txt=el('div','txt'); txt.appendChild(el('b',null,o.name)); txt.appendChild(el('span',null,label));
+    row.appendChild(txt); row.appendChild(el('span','tag '+tagCls,tagLabel));
+    comp.appendChild(row);
+  };
+  addRow(t.comp.best,'b','best','말 안 해도 통하는 환상의 짝꿍','best');
+  addRow(t.comp.good,'g',null,'함께하면 시너지가 나는 사이','good');
+  addRow(t.comp.clash,'c','clash','서로 배울 게 많은, 물과 기름','주의');
+}
+
+/* ====================== 공유 ====================== */
+function setHash(id,s){
+  history.replaceState(null,'','#t='+id+'&s='+s.map(x=>x.toFixed(2)).join(','));
+}
+function copyLink(){
+  navigator.clipboard.writeText(location.href).then(
+    ()=>flash('링크가 복사됐어요! 친구에게 붙여넣기 하세요'),
+    ()=>flash('복사 실패 — 주소창 링크를 직접 복사하세요'));
+}
+function flash(msg){const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+
+function saveImage(){
+  if(!lastType){flash('결과를 먼저 만들어주세요'); return;}
+  const c=$('shareCanvas'), x=c.getContext('2d'), W=800,H=1100;
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#6d5dfc'); g.addColorStop(1,'#46c2cb');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.fillStyle='#fff'; x.textAlign='center';
+  x.font='700 26px sans-serif'; x.fillText('AI WEEK · 단어 심리테스트',W/2,90);
+  x.font='120px sans-serif'; x.fillText(lastType.emoji,W/2,260);
+  x.font='900 56px sans-serif'; x.fillText(lastType.name,W/2,350);
+  x.font='400 24px sans-serif'; wrapText(x,lastType.phrase,W/2,410,640,34);
+  roundRect(x,90,470,620,470,28); x.fillStyle='rgba(255,255,255,.95)'; x.fill();
+  x.fillStyle='#1c2138';
+  const axDef=[["내향","외향",lastScores[0]],["안정","도전",lastScores[1]],["감성","논리",lastScores[2]],["신중","즉흥",lastScores[3]]];
+  let yy=545; x.font='700 22px sans-serif';
+  axDef.forEach(a=>{
+    x.textAlign='left'; x.fillStyle='#6b7088'; x.fillText(a[0],130,yy);
+    x.textAlign='right'; x.fillText(a[1],670,yy);
+    x.fillStyle='#eef0f7'; roundRect(x,210,yy-16,400,16,8); x.fill();
+    const pos=210+(a[2]+1)/2*400;
+    x.fillStyle='#6d5dfc'; x.beginPath(); x.arc(pos,yy-8,13,0,7); x.fill();
+    yy+=85;
+  });
+  x.textAlign='center'; x.fillStyle='#6b7088'; x.font='400 20px sans-serif'; x.fillText('나의 궁합 best',W/2,yy+10);
+  const best=TYPE_BY_ID[lastType.comp.best];
+  x.fillStyle='#1c2138'; x.font='800 30px sans-serif'; x.fillText(best.emoji+'  '+best.name,W/2,yy+55);
+  x.fillStyle='rgba(255,255,255,.9)'; x.font='400 22px sans-serif';
+  x.fillText('당신은 어떤 유형인가요? 링크로 테스트 해보세요',W/2,H-50);
+  const a=document.createElement('a');
+  a.download=lastType.name+'_심리테스트.png'; a.href=c.toDataURL('image/png'); a.click();
+  flash('결과 이미지를 저장했어요!');
+}
+function roundRect(x,rx,ry,w,h,r){x.beginPath();x.moveTo(rx+r,ry);x.arcTo(rx+w,ry,rx+w,ry+h,r);x.arcTo(rx+w,ry+h,rx,ry+h,r);x.arcTo(rx,ry+h,rx,ry,r);x.arcTo(rx,ry,rx+w,ry,r);x.closePath();}
+function wrapText(x,t,cx,cy,maxw,lh){const ws=t.split(' ');let line='',y=cy;for(const w of ws){const test=line+w+' ';if(x.measureText(test).width>maxw&&line){x.fillText(line.trim(),cx,y);line=w+' ';y+=lh;}else line=test;}x.fillText(line.trim(),cx,y);}
+
+function restart(){history.replaceState(null,'',location.pathname); startTest();}
+
+/* 공유 링크로 진입 시 결과 바로 표시 */
+function loadFromHash(){
+  const h=location.hash.slice(1); if(!h) return false;
+  const p=new URLSearchParams(h); const id=p.get('t'), s=p.get('s');
+  if(!id||!TYPE_BY_ID[id]||!s) return false;
+  const sc=s.split(',').map(Number); if(sc.length!==4||sc.some(isNaN)) return false;
+  lastType=TYPE_BY_ID[id]; lastScores=sc;
+  renderResult(lastType,sc,true); show('screen-result'); return true;
+}
+if(!loadFromHash()) show('screen-intro');
+</script>
+</body>
+</html>
